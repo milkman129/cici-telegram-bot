@@ -1,0 +1,71 @@
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
+import random
+import os
+
+# گرفتن توکن از Secrets
+TOKEN = ""
+
+# لیست جوک‌ها
+jokes = [
+    "😂 شنیدی؟ بابام گفت کم بخند تا جدی به نظر بیای… ولی خب نمی‌تونم! 🤣",
+    "🤣 جوک: چرا لپ‌تاپ‌ها دوست ندارن مهمونی برن؟ چون همیشه کرش می‌کنن!",
+    "😝 یه جوک جدید: معلم گفت کی می‌تونه مثال بزنه؟ من گفتم: مثلاً همین!"
+]
+
+# لیست شعرهای فان
+poems = [
+    "🌸 «زندگی یعنی بخندی حتی اگه پینگ بالا باشه!»",
+    "🔥 «از دل آتش میام… ولی هنوزم جوک می‌گم!» ⚡",
+    "💫 «دنیا پر از مبارزه‌ست، ولی من هنوز می‌رقصم!» 💃"
+]
+
+# پاسخ‌های عمومی
+default_replies = [
+    "ههه 😆 جوک یا شعر می‌خوای؟ بگو تا بترکونم!",
+    "اوههه! من فقط می‌تونم جوک یا شعر بگم… ولی دنس هم بلدم! 💃",
+    "هی! آماده‌ای بخندیم یا شاعر بشیم؟ 😁"
+]
+
+# پاسخ‌های مخصوص سلام
+hello_replies = [
+    "هییی! 😍 سلام رفیق! آماده‌ای بترکونیم؟",
+    "✨ یوووو! چه خبر؟ بگو جوک می‌خوای یا شعر؟",
+    "ههه! 😆 سلام سلام! یه حال خوب می‌خوای؟"
+]
+
+# پاسخ‌های مخصوص خداحافظی
+bye_replies = [
+    "آیییی نهههه! 😭 زود برگرد!",
+    "باشه! ولی قول بده برگردی 😢",
+    "خب بای بای! ولی Cici همیشه اینجاست! 💃"
+]
+
+# دستور استارت
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("هیییی! ✨ من Cici‌Bot هستم! بگو چی می‌خوای: جوک یا شعر؟ 😁")
+
+# مدیریت پیام‌ها
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text = update.message.text.lower()
+
+    if "سلام" in text:
+        await update.message.reply_text(random.choice(hello_replies))
+    elif "خدافظ" in text or "بای" in text:
+        await update.message.reply_text(random.choice(bye_replies))
+    elif "جوک" in text:
+        await update.message.reply_text(random.choice(jokes))
+    elif "شعر" in text:
+        await update.message.reply_text(random.choice(poems))
+    else:
+        await update.message.reply_text(random.choice(default_replies))
+
+# ساخت اپ ربات
+app = ApplicationBuilder().token(TOKEN).build()
+
+# هندلرها
+app.add_handler(CommandHandler("start", start))
+app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+
+print("🤖 ربات Cici در حال اجراست...")
+app.run_polling()
